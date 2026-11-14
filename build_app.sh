@@ -4,6 +4,8 @@ set -e
 
 APP_NAME="CassettePlayer"
 BUNDLE_ID="com.alexvario.CassettePlayer"
+APP_VERSION="${APP_VERSION:-1.0}"
+APP_BUILD="${APP_BUILD:-1}"
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BUILD_DIR="$PROJECT_DIR/.build/release"
@@ -67,10 +69,10 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <string>APPL</string>
 
     <key>CFBundleShortVersionString</key>
-    <string>1.0</string>
+    <string>$APP_VERSION</string>
 
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>$APP_BUILD</string>
 
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
@@ -105,6 +107,9 @@ codesign \
     --identifier "$BUNDLE_ID" \
     --requirements "=designated => identifier \"$BUNDLE_ID\"" \
     "$APP_DIR"
+
+# Verify the finished bundle after signing. Do not modify Info.plist afterwards.
+codesign --verify --deep --strict --verbose=2 "$APP_DIR"
 
 echo ""
 echo "=== Готово ==="
