@@ -15,14 +15,14 @@ final class FullscreenModeController: ObservableObject {
     func attach(_ window: NSWindow) {
         guard self.window !== window else {
             if !isTransitioning {
-                isFullscreen = window.styleMask.contains(.fullScreen)
+                updateFullscreenState(window.styleMask.contains(.fullScreen))
             }
             return
         }
 
         removeObservers()
         self.window = window
-        isFullscreen = window.styleMask.contains(.fullScreen)
+        updateFullscreenState(window.styleMask.contains(.fullScreen))
 
         observers.append(
             NotificationCenter.default.addObserver(
@@ -30,7 +30,7 @@ final class FullscreenModeController: ObservableObject {
                 object: window,
                 queue: .main
             ) { [weak self] _ in
-                self?.isFullscreen = true
+                self?.updateFullscreenState(true)
                 self?.isTransitioning = false
             }
         )
@@ -41,7 +41,7 @@ final class FullscreenModeController: ObservableObject {
                 object: window,
                 queue: .main
             ) { [weak self] _ in
-                self?.isFullscreen = false
+                self?.updateFullscreenState(false)
                 self?.isTransitioning = false
             }
         )
@@ -50,7 +50,7 @@ final class FullscreenModeController: ObservableObject {
     func enterFullscreen() {
         guard let window, !isFullscreen, !isTransitioning else { return }
         isTransitioning = true
-        isFullscreen = true
+        updateFullscreenState(true)
         window.toggleFullScreen(nil)
     }
 
@@ -59,6 +59,11 @@ final class FullscreenModeController: ObservableObject {
         isTransitioning = true
         // Keep MAX visible during the native exit animation; didExit updates the state.
         window.toggleFullScreen(nil)
+    }
+
+    private func updateFullscreenState(_ newValue: Bool) {
+        guard isFullscreen != newValue else { return }
+        isFullscreen = newValue
     }
 
     private func removeObservers() {
