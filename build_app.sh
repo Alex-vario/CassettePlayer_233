@@ -4,7 +4,7 @@ set -e
 
 APP_NAME="CassettePlayer"
 BUNDLE_ID="com.alexvario.CassettePlayer"
-APP_VERSION="${APP_VERSION:-1.0}"
+APP_VERSION="${APP_VERSION:-1.2}"
 APP_BUILD="${APP_BUILD:-1}"
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"

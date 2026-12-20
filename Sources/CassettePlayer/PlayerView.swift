@@ -1783,7 +1783,6 @@ private struct TimerPlaceholder: View {
                 }
             }
             .foregroundStyle(glowGreen)
-            .blur(radius: 2.2)
             .opacity(0.32)
 
             HStack(spacing: 7) {
@@ -2016,26 +2015,25 @@ private struct SevenSegmentDigit: View {
             activeSegments.contains(name)
 
         let green = Color(
-            red: 0.035,
-            green: 0.86,
-            blue: 0.42
+            red: 0.025,
+            green: 0.72,
+            blue: 0.34
         )
 
         ZStack {
 
             if active {
-
                 LCDSegmentShape()
-                    .fill(green)
-                    .blur(radius: 4.5)
-                    .opacity(0.25)
-
+                    .stroke(
+                        green.opacity(0.07),
+                        lineWidth: 4
+                    )
                 LCDSegmentShape()
-                    .fill(green)
-                    .blur(radius: 1.8)
-                    .opacity(0.27)
+                    .stroke(
+                        green.opacity(0.12),
+                        lineWidth: 2
+                    )
             }
-
             if active {
 
                 LCDSegmentShape()
@@ -2044,7 +2042,7 @@ private struct SevenSegmentDigit: View {
                             stops: [
                                 .init(
                                     color:
-                                        green.opacity(0.78),
+                                        green.opacity(0.72),
                                     location: 0.00
                                 ),
                                 .init(
@@ -2053,7 +2051,7 @@ private struct SevenSegmentDigit: View {
                                 ),
                                 .init(
                                     color:
-                                        green.opacity(0.68),
+                                        green.opacity(0.58),
                                     location: 1.00
                                 )
                             ],
@@ -2152,7 +2150,6 @@ private struct SevenSegmentDigit: View {
 }
 
 // MARK: - Seven segment colon
-
 private struct SevenSegmentColon: View {
 
     let size: CGFloat
@@ -2185,7 +2182,7 @@ private struct SevenSegmentColon: View {
                 cornerRadius: 1.5
             )
             .fill(green)
-            .blur(radius: 2)
+
             .opacity(0.42)
 
             RoundedRectangle(

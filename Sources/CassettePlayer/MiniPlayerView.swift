@@ -167,12 +167,7 @@ struct MiniPlayerView: View {
                 .blur(radius: 0.65)
                 .allowsHitTesting(false)
 
-            // Wider, brighter shared halo, still diffused rather than a hard frame.
-            RoundedRectangle(cornerRadius: 2)
-                .stroke(green.opacity(0.16), lineWidth: 9)
-                .blur(radius: 20)
-                .allowsHitTesting(false)
-        }
+                    }
     }
 
     private var compactMeters: some View {
@@ -310,18 +305,10 @@ private struct MiniMeterBar: View {
                     Rectangle()
                         .fill(color)
                         .opacity(isActive ? 1.0 : 0.22)
-                        .shadow(
-                            color: color.opacity(isActive ? 0.82 : 0),
-                            radius: isActive ? 4.5 : 0
-                        )
 
                     Rectangle()
                         .fill(color)
                         .opacity(isActive ? 0.95 : 0.13)
-                        .shadow(
-                            color: color.opacity(isActive ? 0.55 : 0),
-                            radius: isActive ? 3.5 : 0
-                        )
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 8)

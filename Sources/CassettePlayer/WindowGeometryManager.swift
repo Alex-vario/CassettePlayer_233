@@ -20,6 +20,7 @@ final class WindowGeometryManager: ObservableObject {
     // the independently saved frame for the other mode.
     private var isApplyingProgrammaticFrame = false
     private var frameChangeGeneration = 0
+    private var pendingFrameSave: DispatchWorkItem?
 
     private let mainFrameKey = "CassettePlayer.MainWindow.Frame"
     private let miniFrameKey = "CassettePlayer.MiniPlayer.Frame"
@@ -55,7 +56,11 @@ final class WindowGeometryManager: ObservableObject {
                     return
                 }
 
-                self.saveCurrentFrame()
+                if name == NSWindow.didMoveNotification {
+                    self.scheduleFrameSave()
+                } else {
+                    self.saveCurrentFrame()
+                }
             }
 
             observers.append(observer)
@@ -169,7 +174,36 @@ final class WindowGeometryManager: ObservableObject {
         }
     }
 
+    private func scheduleFrameSave() {
+        pendingFrameSave?.cancel()
+
+        let workItem = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+
+            self.pendingFrameSave = nil
+
+            guard !self.isApplyingProgrammaticFrame else {
+                return
+            }
+
+            self.saveCurrentFrame()
+        }
+
+        pendingFrameSave = workItem
+
+        DispatchQueue.main.asyncAfter(
+            deadline: .now() + 0.4,
+            execute: workItem
+        )
+    }
+
+    private func cancelPendingFrameSave() {
+        pendingFrameSave?.cancel()
+        pendingFrameSave = nil
+    }
+
     private func beginProgrammaticFrameChange() {
+        cancelPendingFrameSave()
         frameChangeGeneration += 1
         isApplyingProgrammaticFrame = true
     }
@@ -277,6 +311,8 @@ final class WindowGeometryManager: ObservableObject {
     }
 
     private func removeObservers() {
+        cancelPendingFrameSave()
+
         for observer in observers {
             NotificationCenter.default.removeObserver(observer)
         }
@@ -292,23 +328,48 @@ struct WindowAccessor: NSViewRepresentable {
 
     let onResolve: (NSWindow) -> Void
 
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView(frame: .zero)
+    final class Coordinator {
+        var onResolve: (NSWindow) -> Void
+        weak var resolvedWindow: NSWindow?
+        var resolutionScheduled = false
 
-        DispatchQueue.main.async {
-            if let window = view.window {
-                onResolve(window)
-            }
+        init(onResolve: @escaping (NSWindow) -> Void) {
+            self.onResolve = onResolve
         }
 
+        func scheduleResolution(for view: NSView) {
+            guard !resolutionScheduled else { return }
+
+            resolutionScheduled = true
+
+            DispatchQueue.main.async { [weak self, weak view] in
+                guard let self else { return }
+
+                self.resolutionScheduled = false
+
+                guard let window = view?.window,
+                      self.resolvedWindow !== window else {
+                    return
+                }
+
+                self.resolvedWindow = window
+                self.onResolve(window)
+            }
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onResolve: onResolve)
+    }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView(frame: .zero)
+        context.coordinator.scheduleResolution(for: view)
         return view
     }
 
     func updateNSView(_ view: NSView, context: Context) {
-        DispatchQueue.main.async {
-            if let window = view.window {
-                onResolve(window)
-            }
-        }
+        context.coordinator.onResolve = onResolve
+        context.coordinator.scheduleResolution(for: view)
     }
 }
